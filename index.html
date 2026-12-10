@@ -58,18 +58,27 @@
       display: none;
       width: 100%;
       height: 100%;
-      padding: 48px 64px;
+      padding: 40px 56px;
       flex-direction: column;
       justify-content: space-between;
+      gap: 20px;
     }
 
     .slide.active {
       display: flex;
     }
 
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
     .tag {
       display: inline-block;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--accent);
@@ -77,40 +86,39 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       width: fit-content;
     }
 
     h1 {
-      font-size: 2.6rem;
+      font-size: clamp(1.5rem, 2.8vw, 2.5rem);
       line-height: 1.25;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     h2 {
-      font-size: 1.9rem;
+      font-size: clamp(1.2rem, 2vw, 1.8rem);
       line-height: 1.3;
-      margin-bottom: 18px;
+      margin-bottom: 4px;
       color: var(--text-main);
     }
 
     .subtitle {
-      font-size: 1.2rem;
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
       color: var(--text-muted);
-      margin-bottom: 28px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
       flex: 1;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
       flex: 1;
     }
 
@@ -118,14 +126,15 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px 24px;
+      padding: 18px 22px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .card h3 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       color: var(--accent);
     }
 
@@ -134,36 +143,40 @@
     }
 
     .card p, .card li {
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       line-height: 1.6;
       color: #e2e8f0;
+      overflow-wrap: anywhere;
     }
 
     ul {
-      padding-left: 20px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .kpi-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
     }
 
     .kpi {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 14px 18px;
+      min-width: 0;
     }
 
     .kpi .label {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
     }
 
     .kpi .value {
-      font-size: 1.5rem;
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem);
       font-weight: 700;
       color: var(--accent);
       margin-top: 4px;
@@ -172,30 +185,30 @@
     .formula-box {
       background: rgba(15, 23, 42, 0.75);
       border-left: 4px solid var(--accent);
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-radius: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.05rem;
+      font-size: clamp(0.85rem, 1.1vw, 1.02rem);
       color: #7dd3fc;
-      margin: 8px 0;
+      overflow-x: auto;
     }
 
     .team-box {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px 28px;
+      padding: 20px 24px;
     }
 
     .team-box h3 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--accent);
       margin-bottom: 12px;
     }
 
     .team-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
       font-size: 1rem;
       color: #e2e8f0;
@@ -205,7 +218,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
       color: var(--text-muted);
       border-top: 1px solid var(--border);
       padding-top: 12px;
@@ -222,10 +237,11 @@
       background: var(--card-bg);
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 8px 18px;
+      padding: 10px 18px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.95rem;
+      touch-action: manipulation;
     }
 
     button:hover {
@@ -234,8 +250,71 @@
     }
 
     .page-indicator {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 手機與小螢幕自適應 */
+    @media (max-width: 768px) {
+      body {
+        justify-content: flex-start;
+        padding: 10px;
+      }
+
+      .deck-wrapper {
+        gap: 10px;
+      }
+
+      .slide-stage {
+        aspect-ratio: auto;
+        min-height: auto;
+        overflow: visible;
+        border-radius: 12px;
+      }
+
+      .slide {
+        height: auto;
+        padding: 20px 16px;
+        gap: 16px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .kpi-row,
+      .team-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .card,
+      .kpi,
+      .team-box {
+        padding: 14px 16px;
+        border-radius: 12px;
+      }
+
+      .card p,
+      .card li,
+      .team-grid {
+        font-size: 0.95rem;
+      }
+
+      .controls {
+        position: sticky;
+        bottom: 8px;
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(8px);
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        z-index: 10;
+      }
+
+      button {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
     }
   </style>
 </head>
@@ -244,18 +323,19 @@
     <div class="slide-stage">
       <!-- 首頁：主題與組員資料 -->
       <section class="slide active">
-        <div>
-          <span class="tag">期末成果作業｜16:9 網頁簡報</span>
-          <h1>未來 60 天台股加權指數年線是否會出現下彎</h1>
-          <p class="subtitle">結合當期總經指標、市場預期落差與均線扣抵情境推演（基準日：2026/12/10）</p>
-        </div>
+        <div class="slide-body">
+          <div>
+            <span class="tag">期末成果作業｜16:9 網頁簡報</span>
+            <h1>未來 60 天台股加權指數年線是否會出現下彎</h1>
+            <p class="subtitle">結合當期總經指標、市場預期落差與均線扣抵情境推演（基準日：2026/12/10）</p>
+          </div>
 
-        <div class="team-box">
-          <h3>組員資料</h3>
-          <div class="team-grid">
-            <div><strong>組員 1：</strong>[請填入姓名 / 學號 / 分工]</div>
-            <div><strong>組員 2：</strong>[請填入姓名 / 學號 / 分工]</div>
-            <div><strong>組員 3：</strong>[請填入姓名 / 學號 / 分工]</div>
+          <div class="team-box">
+            <h3>組員資料</h3>
+            <div class="team-grid">
+              <div><strong>組員 1：</strong>廖章宏（學號：413490458）</div>
+              <div><strong>組員 2：</strong>葉姵柔（學號：413570507）</div>
+            </div>
           </div>
         </div>
 
@@ -267,9 +347,11 @@
 
       <!-- 第 1 頁：當期即時經濟指標資訊分析（AI 的看法 & 自己的看法） -->
       <section class="slide">
-        <div>
-          <span class="tag">第 1 頁｜當期即時經濟指標資訊分析</span>
-          <h2>總經動能與技術位階分歧：AI 看法 vs. 小組看法</h2>
+        <div class="slide-body">
+          <div>
+            <span class="tag">第 1 頁｜當期即時經濟指標資訊分析</span>
+            <h2>總經動能與技術位階分歧：AI 看法 vs. 小組看法</h2>
+          </div>
           <div class="kpi-row">
             <div class="kpi">
               <div class="label">加權指數收盤（2026/12/09）</div>
@@ -309,9 +391,11 @@
 
       <!-- 第 2 頁：當期公布資料與市場預期落差分析 -->
       <section class="slide">
-        <div>
-          <span class="tag">第 2 頁｜預期落差分析</span>
-          <h2>（3）當期公布資料與市場原先預期的落差與成因</h2>
+        <div class="slide-body">
+          <div>
+            <span class="tag">第 2 頁｜預期落差分析</span>
+            <h2>（3）當期公布資料與市場原先預期的落差與成因</h2>
+          </div>
           <div class="grid-2">
             <div class="card">
               <h3>基本面數據：高於原先預期</h3>
@@ -337,9 +421,11 @@
 
       <!-- 第 3 頁：預測方式與邏輯推理過程 -->
       <section class="slide">
-        <div>
-          <span class="tag">第 3 頁｜預測方法與推理邏輯</span>
-          <h2>（4）預測方式：均線扣抵與情境區間推演法</h2>
+        <div class="slide-body">
+          <div>
+            <span class="tag">第 3 頁｜預測方法與推理邏輯</span>
+            <h2>（4）預測方式：均線扣抵與情境區間推演法</h2>
+          </div>
           <div class="card">
             <h3>邏輯推理過程</h3>
             <p>年線（240 日簡單移動平均線）每日變動取決於「最新收盤價」與「240 個交易日前的扣抵指數」之差額：</p>
@@ -359,9 +445,11 @@
 
       <!-- 第 4 頁：依循預測方式與數據說明預測結果 -->
       <section class="slide">
-        <div>
-          <span class="tag">第 4 頁｜數據與資訊支撐之預測說明</span>
-          <h2>（5）未來 60 天預測：基準情境下年線面臨下彎壓力</h2>
+        <div class="slide-body">
+          <div>
+            <span class="tag">第 4 頁｜數據與資訊支撐之預測說明</span>
+            <h2>（5）未來 60 天預測：基準情境下年線面臨下彎壓力</h2>
+          </div>
           <div class="grid-3">
             <div class="card">
               <h3>情境 A：快速站回年線</h3>
@@ -388,9 +476,11 @@
 
       <!-- 第 5 頁：總結與未來 60 天追蹤清單 -->
       <section class="slide">
-        <div>
-          <span class="tag">第 5 頁｜總結與追蹤重點</span>
-          <h2>總結：基本面有撐、技術面待築底，未來 60 天盯緊三件事</h2>
+        <div class="slide-body">
+          <div>
+            <span class="tag">第 5 頁｜總結與追蹤重點</span>
+            <h2>總結：基本面有撐、技術面待築底，未來 60 天盯緊三件事</h2>
+          </div>
           <div class="grid-2">
             <div class="card">
               <h3>核心結論</h3>
@@ -417,7 +507,7 @@
 
     <div class="controls">
       <button id="prevBtn" type="button">上一頁</button>
-      <span class="page-indicator" id="pageIndicator">第 1 頁 / 共 6 頁（含首頁）</span>
+      <span class="page-indicator" id="pageIndicator">首頁（總計 1 / 6 張）</span>
       <button id="nextBtn" type="button">下一頁</button>
     </div>
   </div>
@@ -434,6 +524,7 @@
       slides.forEach((s, i) => s.classList.toggle('active', i === current));
       const label = current === 0 ? '首頁' : `第 ${current} 頁 / 共 5 頁正文`;
       indicator.textContent = `${label}（總計 ${current + 1} / ${slides.length} 張）`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     prevBtn.addEventListener('click', () => renderSlide(current - 1));
