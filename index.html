@@ -1,507 +1,447 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>供給面與成本衝擊：經濟傳導機制</title>
-    <!-- Chart.js CDN 用於繪製動態圖表 -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg-dark: #0f172a;
-            --bg-card: #1e293b;
-            --text-light: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-red: #ef4444;
-            --accent-green: #10b981;
-            --border-color: #334155;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>未來60天台股加權指數年線是否會出現下彎</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --slide-bg: #111827;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            line-height: 1.6;
-            padding-bottom: 60px;
-        }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
 
-        header {
-            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
-            padding: 80px 20px;
-            text-align: center;
-            border-bottom: 1px solid var(--border-color);
-        }
+    .deck-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-        header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-            color: #60a5fa;
-        }
+    .slide-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%),
+                  var(--slide-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
 
-        header p {
-            font-size: 1.2rem;
-            color: var(--text-muted);
-            max-width: 800px;
-            margin: 0 auto;
-        }
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 48px 64px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
+    .slide.active {
+      display: flex;
+    }
 
-        section {
-            margin-top: 60px;
-        }
+    .tag {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      width: fit-content;
+    }
 
-        .section-title {
-            font-size: 1.8rem;
-            margin-bottom: 25px;
-            border-left: 4px solid var(--primary);
-            padding-left: 12px;
-        }
+    h1 {
+      font-size: 2.6rem;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
 
-        /* 傳導流程卡片 */
-        .chain-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-            position: relative;
-        }
+    h2 {
+      font-size: 1.9rem;
+      line-height: 1.3;
+      margin-bottom: 18px;
+      color: var(--text-main);
+    }
 
-        .chain-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
-            text-align: center;
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
+    .subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
 
-        .chain-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--primary);
-        }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
 
-        .chain-step {
-            display: inline-block;
-            background-color: var(--primary);
-            color: white;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            line-height: 32px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
 
-        .chain-card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-        }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-        .chain-card p {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
+    .card h3 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
 
-        /* 模擬器區塊 */
-        .simulator-container {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 30px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
+    .card.warn h3 {
+      color: var(--accent-2);
+    }
 
-        @media (max-width: 850px) {
-            .simulator-container {
-                grid-template-columns: 1fr;
-            }
-        }
+    .card p, .card li {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
 
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
+    ul {
+      padding-left: 20px;
+    }
 
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
 
-        .control-group label {
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-        }
+    .kpi {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
 
-        input[type="range"] {
-            width: 100%;
-            accent-color: var(--primary);
-        }
+    .kpi .label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
 
-        select {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            border: 1px solid var(--border-color);
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 1rem;
-        }
+    .kpi .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
 
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: 15px;
-        }
+    .formula-box {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      color: #7dd3fc;
+      margin: 8px 0;
+    }
 
-        .metric-box {
-            background-color: var(--bg-dark);
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            text-align: center;
-        }
+    .team-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 28px;
+    }
 
-        .metric-box label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 5px;
-        }
+    .team-box h3 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
 
-        .metric-box span {
-            font-size: 1.4rem;
-            font-weight: bold;
-        }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
 
-        .chart-container {
-            position: relative;
-            height: 320px;
-            width: 100%;
-        }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
 
-        /* 案例與報告大綱 */
-        .tab-buttons {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        .tab-btn {
-            background-color: var(--bg-card);
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
+    button {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
 
-        .tab-btn.active {
-            background-color: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
-        .tab-content {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 25px;
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .ppt-page {
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .ppt-page:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-
-        .ppt-page h4 {
-            color: #60a5fa;
-            margin-bottom: 5px;
-        }
-    </style>
+    .page-indicator {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+  </style>
 </head>
 <body>
-
-    <!-- Hero 區塊 -->
-    <header>
-        <div class="container">
-            <h1>為什麼颱風過後便當突然變貴了？</h1>
-            <p>探索「供給面與成本衝擊」如何從上游原物料一路傳導至我們的錢包，並導致總體經濟的滯脹現象。</p>
+  <div class="deck-wrapper">
+    <div class="slide-stage">
+      <!-- 首頁：主題與組員資料 -->
+      <section class="slide active">
+        <div>
+          <span class="tag">期末成果作業｜16:9 網頁簡報</span>
+          <h1>未來 60 天台股加權指數年線是否會出現下彎</h1>
+          <p class="subtitle">結合當期總經指標、市場預期落差與均線扣抵情境推演（基準日：2026/12/10）</p>
         </div>
-    </header>
 
-    <div class="container">
-        
-        <!-- 傳導流程圖區塊 -->
-        <section>
-            <h2 class="section-title">成本衝擊傳導 4 階段</h2>
-            <div class="chain-grid">
-                <div class="chain-card">
-                    <span class="chain-step">1</span>
-                    <h3>外生衝擊</h3>
-                    <p>天災、地緣政治衝突或供應鏈中斷，導致原油、農產品等原物料價格大幅飆升。</p>
-                </div>
-                <div class="chain-card">
-                    <span class="chain-step">2</span>
-                    <h3>PPI 生產成本上升</h3>
-                    <p>中游製造業與企業生產成本攀升，生產者物價指數（PPI）率先反應壓力。</p>
-                </div>
-                <div class="chain-card">
-                    <span class="chain-step">3</span>
-                    <h3>CPI 終端售價調漲</h3>
-                    <p>企業將部分或全部成本轉嫁給消費者，帶動消費者物價指數（CPI）上漲。</p>
-                </div>
-                <div class="chain-card">
-                    <span class="chain-step">4</span>
-                    <h3>滯脹與購買力下降</h3>
-                    <p>民眾實質購買力受削弱，企業縮減生產，形成高物價與經濟停滯的滯脹（Stagflation）。</p>
-                </div>
+        <div class="team-box">
+          <h3>組員資料</h3>
+          <div class="team-grid">
+            <div><strong>組員 1：</strong>[請填入姓名 / 學號 / 分工]</div>
+            <div><strong>組員 2：</strong>[請填入姓名 / 學號 / 分工]</div>
+            <div><strong>組員 3：</strong>[請填入姓名 / 學號 / 分工]</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>2026/12/10 作業</span>
+          <span>首頁（不含於 5 頁正文內）</span>
+        </div>
+      </section>
+
+      <!-- 第 1 頁：當期即時經濟指標資訊分析（AI 的看法 & 自己的看法） -->
+      <section class="slide">
+        <div>
+          <span class="tag">第 1 頁｜當期即時經濟指標資訊分析</span>
+          <h2>總經動能與技術位階分歧：AI 看法 vs. 小組看法</h2>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="label">加權指數收盤（2026/12/09）</div>
+              <div class="value">38,633.29</div>
             </div>
-        </section>
-
-        <!-- 互動模擬器區塊 -->
-        <section>
-            <h2 class="section-title">供給面衝擊與轉嫁試算模擬器</h2>
-            <div class="simulator-container">
-                
-                <!-- 控制面板 -->
-                <div class="controls">
-                    <div class="control-group">
-                        <label>
-                            <span>上游原物料衝擊幅度 (%)</span>
-                            <span id="shock-val">30%</span>
-                        </label>
-                        <input type="range" id="shock-input" min="0" max="100" value="30">
-                    </div>
-
-                    <div class="control-group">
-                        <label for="elasticity-select">商品需求價格彈性</label>
-                        <select id="elasticity-select">
-                            <option value="0.3">低彈性（如：汽油、便當、必需品）- 轉嫁率高</option>
-                            <option value="0.7" selected>中彈性（一般消費品）- 轉嫁率中等</option>
-                            <option value="1.2">高彈性（如：奢侈品、精緻甜點）- 轉嫁率低</option>
-                        </select>
-                    </div>
-
-                    <div class="metrics-grid">
-                        <div class="metric-box">
-                            <label>預估 PPI 增幅</label>
-                            <span id="ppi-val" style="color: var(--accent-red);">+24.0%</span>
-                        </div>
-                        <div class="metric-box">
-                            <label>預估 CPI (售價) 增幅</label>
-                            <span id="cpi-val" style="color: var(--accent-red);">+16.8%</span>
-                        </div>
-                        <div class="metric-box">
-                            <label>市場供給量變動</label>
-                            <span id="quantity-val" style="color: #f59e0b;">-8.4%</span>
-                        </div>
-                        <div class="metric-box">
-                            <label>實質購買力衝擊</label>
-                            <span id="power-val" style="color: var(--accent-red);">-14.4%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 供需曲線位移視覺化圖表 -->
-                <div>
-                    <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--text-muted); text-align: center;">總體供需模型 (SRAS 左移)</h3>
-                    <div class="chart-container">
-                        <canvas id="srasChart"></canvas>
-                    </div>
-                </div>
-
+            <div class="kpi">
+              <div class="label">年線（SMA240）參考位階</div>
+              <div class="value">約 39,648</div>
             </div>
-        </section>
-
-        <!-- 案例與簡報大綱區塊 -->
-        <section>
-            <h2 class="section-title">案例分析與報告大綱</h2>
-            
-            <div class="tab-buttons">
-                <button class="tab-btn active" onclick="switchTab('case')">實務案例分析</button>
-                <button class="tab-btn" onclick="switchTab('ppt')">簡報 (PPT) 架構大綱</button>
+            <div class="kpi">
+              <div class="label">2026 年 GDP 成長率預測</div>
+              <div class="value">13.28%</div>
             </div>
-
-            <div id="case-tab" class="tab-content active">
-                <h3>石油危機與食品漲價的轉嫁差異</h3>
-                <br>
-                <p><strong>1. 低彈性商品案例（原油/便當）：</strong> 當國際原油價格衝擊或天災導致菜價上漲時，由於消費者對這類商品缺乏短期替代品（需求彈性小），企業能夠將大部分成本直接轉嫁給終端消費者，導致 CPI 快速上升。</p>
-                <br>
-                <p><strong>2. 高彈性商品案例（休閒娛樂/高級餐廳）：</strong> 成本上升時，若企業嘗試全面漲價，消費者會迅速選擇放棄消費或找尋替代品。因此企業往往需要自行吸收大部分成本（利潤受損），或選擇減產甚至倒閉。</p>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>（1）AI 的看法</h3>
+              <ul>
+                <li>台灣出口與景氣燈號受惠於 AI 算力與半導體供應鏈擴產，基本面動能強勁。</li>
+                <li>指數自 52 週高點回落後跌破年線，年線是否由升轉平或下彎，取決於未來 60 個交易日收盤價與 240 日前扣抵價的對比。</li>
+              </ul>
             </div>
-
-            <div id="ppt-tab" class="tab-content">
-                <div class="ppt-page">
-                    <h4>Page 1: 封面與主題介紹</h4>
-                    <p>題目：從外生衝擊到我們的錢包 —— 供給面與成本衝擊的傳導機制</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 2: 生活中的例子</h4>
-                    <p>切入點：颱風天菜價飆漲、石油危機導致萬物齊漲等生活實例。</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 3: 核心傳導鏈 4 大步驟</h4>
-                    <p>圖解：外生衝擊 $\rightarrow$ PPI 上漲 $\rightarrow$ CPI 上漲 $\rightarrow$ 實質購買力下降與滯脹。</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 4: 經濟學理基礎 (SRAS 模型)</h4>
-                    <p>分析：短期總供給曲線（SRAS）左移，說明價格 $P \uparrow$ 與產出 $Y \downarrow$ 的滯脹現象。</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 5: 轉嫁關鍵 —— 需求價格彈性</h4>
-                    <p>對比分析必需品（高轉嫁率）與非必需品（低轉嫁率、企業吞吸收成本）的差異。</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 6: 網頁模擬與情境演算展示</h4>
-                    <p>展示模擬器數據：呈現不同衝擊幅度對物價與整體購買力的量化影響。</p>
-                </div>
-                <div class="ppt-page">
-                    <h4>Page 7: 政策因應與結論</h4>
-                    <p>說明政府因應手段：進口關稅調降、物價穩定基金釋出與低收入戶補貼。</p>
-                </div>
+            <div class="card warn">
+              <h3>（2）自己的看法</h3>
+              <ul>
+                <li>[請填入小組看法：例如認同 AI 出口基本面具中長線支撐，但短線高檔修正幅度較深、市場利率走高增添波動。]</li>
+                <li>[請填入小組判斷：若 12 月至隔年 1 月未能快速站回年線上方，未來 60 天年線出現局部下彎的風險升高。]</li>
+              </ul>
             </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>指標：加權指數、240MA、GDP 成長率、出口與景氣信號</span>
+          <span>1 / 5</span>
+        </div>
+      </section>
 
-        </section>
+      <!-- 第 2 頁：當期公布資料與市場預期落差分析 -->
+      <section class="slide">
+        <div>
+          <span class="tag">第 2 頁｜預期落差分析</span>
+          <h2>（3）當期公布資料與市場原先預期的落差與成因</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>基本面數據：高於原先預期</h3>
+              <ul>
+                <li><strong>落差表現：</strong>2026 年經濟成長率上修至 13.28%（較前次預測上修 2.23 個百分點），出口與景氣燈號維持強勢。</li>
+                <li><strong>落差解釋：</strong>AI 伺服器與半導體零組件需求暢旺，推升對美出口規模與比重，加上關稅不確定性緩解有助傳統產業展望。</li>
+              </ul>
+            </div>
+            <div class="card warn">
+              <h3>盤面價格表現：低於高檔多頭預期</h3>
+              <ul>
+                <li><strong>落差表現：</strong>指數在近 5 萬點高檔後明顯回檔至 38,600 點附近，短線均線呈空頭排列。</li>
+                <li><strong>落差解釋：</strong>前期漲幅已大引發獲利了結賣壓，加上市場利率走高與對央行政策動向的重新評估，使年底資金偏向審慎。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>重點：基本面超預期 vs. 股價高檔修正與利率變數</span>
+          <span>2 / 5</span>
+        </div>
+      </section>
 
+      <!-- 第 3 頁：預測方式與邏輯推理過程 -->
+      <section class="slide">
+        <div>
+          <span class="tag">第 3 頁｜預測方法與推理邏輯</span>
+          <h2>（4）預測方式：均線扣抵與情境區間推演法</h2>
+          <div class="card">
+            <h3>邏輯推理過程</h3>
+            <p>年線（240 日簡單移動平均線）每日變動取決於「最新收盤價」與「240 個交易日前的扣抵指數」之差額：</p>
+            <div class="formula-box">ΔSMA240 = (當日收盤價 − 240日前收盤價) ÷ 240</div>
+            <ul>
+              <li><strong>第一步：</strong>盤點目前指數（38,633.29 點）與年線（約 39,648 點）的乖離與位置。</li>
+              <li><strong>第二步：</strong>檢視未來 60 個交易日對應的 240 日前扣抵區間，評估多空力道。</li>
+              <li><strong>第三步：</strong>設定樂觀、基準、保守三種指數路徑，推估未來 60 天年線斜率變化。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>方法：SMA240 扣抵機制 ＋ 三情境路徑推演</span>
+          <span>3 / 5</span>
+        </div>
+      </section>
+
+      <!-- 第 4 頁：依循預測方式與數據說明預測結果 -->
+      <section class="slide">
+        <div>
+          <span class="tag">第 4 頁｜數據與資訊支撐之預測說明</span>
+          <h2>（5）未來 60 天預測：基準情境下年線面臨下彎壓力</h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>情境 A：快速站回年線</h3>
+              <p><strong>條件：</strong>AI 訂單與資金回流推升指數重返 40,000 點以上。</p>
+              <p><strong>年線斜率：</strong>跌幅收斂，有望止跌轉平或緩步回升。</p>
+            </div>
+            <div class="card warn">
+              <h3>情境 B：區間震盪（基準）</h3>
+              <p><strong>條件：</strong>指數在 37,500～41,500 點震盪，消化高檔獲利了結與利率變數。</p>
+              <p><strong>年線斜率：</strong><strong>未來 60 天內出現局部或階段性下彎機率高</strong>。</p>
+            </div>
+            <div class="card">
+              <h3>情境 C：進一步回檔</h3>
+              <p><strong>條件：</strong>外部雜音或利率壓力升溫，指數下探 36,000 點支撐。</p>
+              <p><strong>年線斜率：</strong>下彎幅度擴大，中長線需更長時間築底。</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>預測結論：基準情境下，未來 60 天年線斜率偏弱、有下彎壓力</span>
+          <span>4 / 5</span>
+        </div>
+      </section>
+
+      <!-- 第 5 頁：總結與未來 60 天追蹤清單 -->
+      <section class="slide">
+        <div>
+          <span class="tag">第 5 頁｜總結與追蹤重點</span>
+          <h2>總結：基本面有撐、技術面待築底，未來 60 天盯緊三件事</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>核心結論</h3>
+              <ul>
+                <li>台灣總經與出口基本面仍具韌性，但指數已跌破年線且處於高波動整理期。</li>
+                <li>依扣抵與情境推演，未來 60 天年線在震盪或偏弱路徑下<strong>容易出現下彎</strong>，需觀察指數能否盡速收復年線。</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>未來 60 天追蹤指標</h3>
+              <ul>
+                <li><strong>技術面：</strong>加權指數是否站穩 39,600～40,000 點年線關卡及量能變化。</li>
+                <li><strong>總經與政策：</strong>最新出口與景氣對策信號，以及利率與央行政策動向。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>報告完成日期：2026/12/10</span>
+          <span>5 / 5</span>
+        </div>
+      </section>
     </div>
 
-    <!-- 腳本邏輯 -->
-    <script>
-        // 頁籤切換
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            if(tabName === 'case') {
-                document.querySelectorAll('.tab-btn')[0].classList.add('active');
-                document.getElementById('case-tab').classList.add('active');
-            } else {
-                document.querySelectorAll('.tab-btn')[1].classList.add('active');
-                document.getElementById('ppt-tab').classList.add('active');
-            }
-        }
+    <div class="controls">
+      <button id="prevBtn" type="button">上一頁</button>
+      <span class="page-indicator" id="pageIndicator">第 1 頁 / 共 6 頁（含首頁）</span>
+      <button id="nextBtn" type="button">下一頁</button>
+    </div>
+  </div>
 
-        // 初始化 Chart.js 圖表
-        const ctx = document.getElementById('srasChart').getContext('2d');
-        let srasChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['低 (Q1)', '中 (Q2)', '高 (Q3)'],
-                datasets: [
-                    {
-                        label: '總需求曲線 (AD)',
-                        data: [90, 60, 30],
-                        borderColor: '#60a5fa',
-                        borderWidth: 2,
-                        fill: false
-                    },
-                    {
-                        label: '原始總供給 (SRAS1)',
-                        data: [20, 50, 80],
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        fill: false
-                    },
-                    {
-                        label: '衝擊後總供給 (SRAS2)',
-                        data: [45, 75, 105],
-                        borderColor: '#ef4444',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        fill: false
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        title: { display: true, text: '總產出 (GDP / Y)', color: '#94a3b8' },
-                        ticks: { color: '#94a3b8' },
-                        grid: { color: '#334155' }
-                    },
-                    y: {
-                        title: { display: true, text: '物價水準 (P)', color: '#94a3b8' },
-                        ticks: { color: '#94a3b8' },
-                        grid: { color: '#334155' }
-                    }
-                },
-                plugins: {
-                    legend: { labels: { color: '#f8fafc' } }
-                }
-            }
-        });
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const indicator = document.getElementById('pageIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let current = 0;
 
-        // 模擬器計算 Logic
-        const shockInput = document.getElementById('shock-input');
-        const shockVal = document.getElementById('shock-val');
-        const elasticitySelect = document.getElementById('elasticity-select');
-        
-        const ppiVal = document.getElementById('ppi-val');
-        const cpiVal = document.getElementById('cpi-val');
-        const quantityVal = document.getElementById('quantity-val');
-        const powerVal = document.getElementById('power-val');
+    function renderSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      const label = current === 0 ? '首頁' : `第 ${current} 頁 / 共 5 頁正文`;
+      indicator.textContent = `${label}（總計 ${current + 1} / ${slides.length} 張）`;
+    }
 
-        function updateSimulation() {
-            const shock = parseFloat(shockInput.value);
-            const elasticity = parseFloat(elasticitySelect.value);
-
-            shockVal.textContent = shock + '%';
-
-            // 數值計算公式
-            const ppi = (shock * 0.8).toFixed(1);
-            const passThroughRate = Math.max(0.2, 1 - (elasticity * 0.4));
-            const cpi = (ppi * passThroughRate).toFixed(1);
-            const quantityImpact = (-cpi * elasticity * 0.5).toFixed(1);
-            const purchasingPower = (-cpi * 0.85).toFixed(1);
-
-            ppiVal.textContent = '+' + ppi + '%';
-            cpiVal.textContent = '+' + cpi + '%';
-            quantityVal.textContent = quantityImpact + '%';
-            powerVal.textContent = purchasingPower + '%';
-
-            // 更新圖表數據 (模擬 SRAS 曲線向上/向左位移)
-            const shift = shock * 0.4;
-            srasChart.data.datasets[2].data = [20 + shift, 50 + shift, 80 + shift];
-            srasChart.update();
-        }
-
-        shockInput.addEventListener('input', updateSimulation);
-        elasticitySelect.addEventListener('change', updateSimulation);
-
-        // 初始化第一次計算
-        updateSimulation();
-    </script>
+    prevBtn.addEventListener('click', () => renderSlide(current - 1));
+    nextBtn.addEventListener('click', () => renderSlide(current + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') renderSlide(current + 1);
+      if (e.key === 'ArrowLeft') renderSlide(current - 1);
+    });
+  </script>
 </body>
 </html>
